@@ -68,36 +68,124 @@
   .segb.on{background:var(--accent);color:#fff}
   .calc{font:inherit;font-weight:700;padding:8px 26px;border:0;border-radius:6px;background:var(--accent);color:#fff;cursor:pointer;box-shadow:0 2px 0 #08447f}
   .calc:active{transform:translateY(1px);box-shadow:none}
+  .base{background:#eef4ff;border:2px solid var(--accent);border-radius:10px;padding:6px 12px}
+  .base label{color:var(--accent);font-size:15px;font-weight:800;display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .base .bn{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px}
+  .base select{font-size:16px;font-weight:700;min-width:300px;border:2px solid var(--accent)}
+  .base .bhint{display:none;color:#c0392b;font-weight:800;font-size:14px;white-space:nowrap}
+  .base.need{background:#fdecea;border-color:#c0392b;animation:bpulse 1.6s ease-in-out infinite}
+  .base.need label{color:#c0392b} .base.need .bn{background:#c0392b} .base.need .bhint{display:inline}
+  @keyframes bpulse{0%,100%{box-shadow:0 0 0 0 rgba(192,57,43,.45)}50%{box-shadow:0 0 0 7px rgba(192,57,43,0)}}
+  .segf{font:inherit;font-weight:700;padding:8px 22px;border:0;background:#fff;color:var(--accent);cursor:pointer}
+  .segf.on{background:var(--accent);color:#fff}
+  .ntc{margin:4px 0 6px;padding:7px 10px;border-radius:6px;font-weight:700;font-size:14px}
+  .ntc.ng{background:#fde8e8;border:2px solid #d92d20;color:#b42318}
+  .ntc.cau{background:#fff7e0;border:2px solid #f0a020;color:#8a5300}
+  .ntc .ntag{display:inline-block;font-size:12px;color:#fff;border-radius:4px;padding:1px 8px;margin-right:8px;background:#d92d20}
+  .ntc.cau .ntag{background:#e08a00}
+  .ntc2{font-size:12px;font-weight:600;margin-top:2px}
+  .fb{border-collapse:collapse;margin-top:8px;font-size:14px;min-width:min(520px,100%)}
+  .fb td{padding:5px 8px;border-bottom:1px solid #eef1f5}
+  .fb td.v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .fb tr.sum td{font-weight:700;border-top:2px solid var(--line)}
+  /* compact */
+  body{font-size:14px;line-height:1.5}
+  header{padding:8px 18px;gap:16px} h1{font-size:17px}
+  main{margin:10px auto;padding:0 14px} .grid{gap:10px}
+  .card{padding:10px 14px;border-radius:8px} .card h2{font-size:15px;margin:0 0 6px}
+  .field{margin-bottom:5px} .field>span{font-size:12px;margin-bottom:1px}
+  input[type=text],select{padding:5px 8px}
+  .or{margin:6px 0 4px} .msg{margin-top:3px;font-size:12.5px}
+  .result{margin-top:8px;padding-top:8px}
+  .km{font-size:26px} .km small{font-size:14px}
+  dl{font-size:13px;gap:1px 12px;margin-top:4px}
+  .ref{margin-top:6px;padding-top:5px;font-size:12.5px}
+  .sc{margin-top:10px} .sc .row{gap:8px;margin-bottom:6px} .sc .row label{font-size:13px}
+  .sc .box{padding:8px 12px} .sc input.num{width:96px;padding:5px 8px} .sc input.num.s{width:56px}
+  .yen{font-size:24px;line-height:1.25} .yen small{font-size:13px}
+  .seg{margin-bottom:6px} .segb,.segf{padding:5px 16px} .calc{padding:5px 20px}
+  .fb{margin-top:4px;font-size:13px} .fb td{padding:2px 6px}
+  .fres{display:grid;grid-template-columns:auto 1fr;gap:4px 28px;align-items:start} .fres dl{margin-top:22px} .fres>table{justify-self:start}
+  @media (max-width:860px){.fres{grid-template-columns:1fr} .fres dl{margin-top:4px}}
+  .cap{font-size:12px;color:var(--sub)} .hnote{font-size:12px;color:var(--sub);font-weight:400}
+  footer{margin:10px auto 20px;font-size:12px}
+  .solo{font-size:12px;font-weight:700;color:#fff;background:#e8590c;border-radius:10px;padding:2px 10px}
+  #fare{border-left:5px solid var(--accent)}
+  #sc{border-left:5px solid #e8590c}
+  #sc .tag{background:#fff0e6;color:#c2410c} #sc .yen{color:#c2410c}
+  #sc .calc{background:#e8590c;box-shadow:0 2px 0 #a23d06}
+  #sc .seg{border-color:#e8590c} #sc .segb{color:#c2410c} #sc .segb.on{background:#e8590c;color:#fff}
+  .fb tr.scr td{color:#c2410c} .pend{font-size:12px;color:var(--sub);margin-left:6px} .fb tr.scr .pend{margin-left:0}
+  .ref2{color:var(--sub);font-size:12px;margin-top:4px}
+  /* sc-btn */
+  .who{display:flex;gap:8px;align-items:center;margin-left:auto;font-size:13px}
 </style>
 </head>
 <body>
 <header>
   <h1>拠点からの距離試算と燃料サーチャージ試算</h1>
-  <div class="base"><label for="base">拠点</label><select id="base"></select></div>
+  <div class="base" id="baseBox"><label for="base"><span class="bn">1</span>拠点を選択</label><select id="base"></select><span class="bhint">← まず拠点を選んでください</span></div>
   <button class="ghost" id="clearAll" type="button">すべてクリア</button>
 </header>
 <div id="gate" style="display:none;position:fixed;inset:0;background:rgba(20,28,45,.55);z-index:50;align-items:center;justify-content:center">
-  <form id="gateForm" style="background:#fff;border-radius:12px;padding:24px 26px;width:min(420px,90vw);box-shadow:0 10px 30px rgba(0,0,0,.25)">
-    <div style="font-weight:700;font-size:17px;margin-bottom:6px">拠点からの距離試算と燃料サーチャージ試算</div>
-    <div style="font-size:14px;color:var(--sub);margin-bottom:12px">社内の合言葉を入力してください。</div>
-    <input id="gatePass" type="password" autocomplete="current-password" style="width:100%;font:inherit;padding:10px;border:1px solid #c3cad6;border-radius:6px">
-    <label style="display:flex;gap:6px;align-items:center;font-size:13px;color:var(--sub);margin-top:8px"><input type="checkbox" id="gateKeep" checked>このPCで合言葉を覚える</label>
+  <form id="gateForm" style="background:#fff;border-radius:12px;padding:22px 24px;width:min(400px,90vw);box-shadow:0 10px 30px rgba(0,0,0,.25)">
+    <div style="font-weight:700;font-size:16px;margin-bottom:4px">拠点からの距離試算と燃料サーチャージ試算</div>
+    <div style="font-size:13px;color:var(--sub);margin-bottom:10px">登録されたログインIDとパスワードでログインしてください。</div>
+    <label style="font-size:13px;color:var(--sub)" for="gateId">ログインID</label>
+    <input id="gateId" autocomplete="username" inputmode="numeric" maxlength="6" placeholder="数字6桁" style="width:100%;font:inherit;padding:8px;border:1px solid #c3cad6;border-radius:6px;margin-bottom:8px">
+    <label style="font-size:13px;color:var(--sub)" for="gatePass">パスワード</label>
+    <input id="gatePass" type="password" autocomplete="current-password" style="width:100%;font:inherit;padding:8px;border:1px solid #c3cad6;border-radius:6px">
+    <label style="display:flex;gap:6px;align-items:center;font-size:13px;color:var(--sub);margin-top:8px"><input type="checkbox" id="gateKeep" checked>このPCでログインを保持する（30日）</label>
     <div id="gateMsg" style="color:var(--err);font-size:13px;min-height:18px;margin-top:6px"></div>
-    <button type="submit" style="margin-top:6px;width:100%;padding:10px;font:inherit;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:6px;cursor:pointer">開く</button>
+    <button type="submit" style="margin-top:4px;width:100%;padding:9px;font:inherit;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:6px;cursor:pointer">ログイン</button>
+  </form>
+</div>
+<div id="pwd" style="display:none;position:fixed;inset:0;background:rgba(20,28,45,.55);z-index:55;align-items:center;justify-content:center">
+  <form id="pwdForm" style="background:#fff;border-radius:12px;padding:20px 22px;width:min(380px,90vw);box-shadow:0 10px 30px rgba(0,0,0,.25)">
+    <div style="font-weight:700;font-size:16px;margin-bottom:4px">パスワードの変更</div>
+    <div id="pwdLead" style="font-size:13px;color:var(--sub);margin-bottom:10px">英数字4〜10文字で決めてください。</div>
+    <label style="font-size:13px;color:var(--sub)" for="pwCur">今のパスワード</label><input id="pwCur" type="password" autocomplete="current-password" style="width:100%;font:inherit;padding:7px;border:1px solid #c3cad6;border-radius:6px;margin-bottom:6px">
+    <label style="font-size:13px;color:var(--sub)" for="pwNew">新しいパスワード（英数字4〜10文字）</label><input id="pwNew" type="password" autocomplete="new-password" maxlength="10" style="width:100%;font:inherit;padding:7px;border:1px solid #c3cad6;border-radius:6px;margin-bottom:6px">
+    <label style="font-size:13px;color:var(--sub)" for="pwNew2">もう一度</label><input id="pwNew2" type="password" autocomplete="new-password" maxlength="10" style="width:100%;font:inherit;padding:7px;border:1px solid #c3cad6;border-radius:6px">
+    <div id="pwdMsg" style="font-size:13px;min-height:18px;margin-top:6px;color:var(--err)"></div>
+    <div style="display:flex;gap:8px;margin-top:4px"><button type="submit" style="flex:1;padding:8px;font:inherit;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:6px;cursor:pointer">変更する</button><button type="button" id="pwdLater" style="padding:8px 14px;font:inherit;border:1px solid #c3cad6;background:#fff;color:#1f2937;border-radius:6px;cursor:pointer">あとで</button></div>
   </form>
 </div>
 <main>
   <div class="grid" id="grid"></div>
+  <section class="card sc" id="fare">
+    <h2><span class="tag">運賃</span><span class="hnote">メガ＝2018年届出 積合せ運賃／貸切＝距離制運賃率表（拠点を管轄する運輸局）</span></h2>
+    <div class="row"><div class="seg" role="tablist" style="margin:0"><button type="button" class="segf" data-k="mega">メガ</button><button type="button" class="segf" data-k="kashi">貸切</button></div>
+      <label for="fR" style="margin-left:14px">率</label><input id="fR" class="num" type="text" inputmode="numeric" style="width:80px"><span>%</span><span class="hnote">40〜110％。計算後はメガ80％・貸切100％に戻ります</span></div>
+    <div class="box" id="boxFM">
+      <div class="row">
+        <label for="fW">重量</label><input id="fW" class="num" type="text" inputmode="decimal" placeholder="例：120"><span>kg</span>
+        <label for="fV" style="margin-left:10px">容積</label><input id="fV" class="num" type="text" inputmode="decimal" placeholder="任意"><span>m³</span>
+        <label for="fPk" style="margin-left:6px">集荷距離</label><input id="fPk" class="num s" type="text" inputmode="decimal" style="width:70px" title="集荷先のGoogleマップ距離（最短時間ルート）が入ります。手で変えるとその距離で計算します"><span>km</span>
+        <button class="calc" id="calcFare" type="button">運賃計算</button>
+      </div>
+      <div id="fareOut"></div>
+    </div>
+    <div class="box" id="boxFK">
+      <div class="row">
+        <label for="fT">車種</label><select id="fT"></select>
+        <label for="fKm" style="margin-left:10px">距離（集荷先→配達先）</label><input id="fKm" class="num kmf" type="text" inputmode="decimal" style="width:80px" title="最初の計算でGoogleマップの距離（最短時間ルート）が入ります。手で変えて再計算できます"><span>km</span><span class="kmsrc hnote"></span>
+        <button class="calc" id="calcFareK" type="button">運賃計算</button>
+      </div>
+      <div id="fareOutK"></div>
+    </div>
+  </section>
   <section class="card sc" id="sc">
-    <h2><span class="tag">燃料サーチャージ</span></h2>
+    <h2><span class="tag">燃料サーチャージ</span><span class="solo">サーチャージだけでも計算できます</span><span class="hnote">運賃を計算しなくても、配達先（貸切は集荷先と配達先）と重量・車格を入れて「サーチャージ計算」を押せば金額が出ます</span></h2>
     <div class="row"><label for="scLv">燃料上昇額（変動額）</label><select id="scLv"></select><span style="font-size:13px;color:var(--sub)">の場合の表で計算します</span></div>
     <div class="seg" role="tablist"><button type="button" class="segb" data-k="mega">メガ</button><button type="button" class="segb" data-k="kashi">貸切</button></div>
     <div class="box" id="boxMega">
-      <div class="row"><label for="scW">重量</label><input id="scW" class="num" type="text" inputmode="numeric" placeholder="例：120"><span>kg</span><button class="calc" id="calcMega" type="button">計算</button></div>
+      <div class="row"><label for="scW">重量</label><input id="scW" class="num" type="text" inputmode="numeric" placeholder="例：120"><span>kg</span><button class="calc" id="calcMega" type="button">サーチャージ計算</button></div>
       <div id="scMega"></div>
     </div>
     <div class="box" id="boxKashi">
-      <div class="row"><label for="scV">車格</label><select id="scV"><option value="2t">2ｔ車</option><option value="4t">4ｔ車</option><option value="11t">大型（13ｔ車）</option></select><button class="calc" id="calcKashi" type="button">計算</button></div>
+      <div class="row"><label for="scKm">距離（集荷先→配達先）</label><input id="scKm" class="num kmf" type="text" inputmode="decimal" style="width:80px" title="最初の計算でGoogleマップの距離（最短時間ルート）が入ります。手で変えて再計算できます"><span>km</span><span class="kmsrc hnote"></span></div>
+      <div class="row"><label for="scV">車格</label><select id="scV"><option value="2t">2ｔ車</option><option value="4t">4ｔ車</option><option value="11t">大型（13ｔ車）</option></select><button class="calc" id="calcKashi" type="button">サーチャージ計算</button></div>
       <div id="scKashi"></div>
     </div>
   </section>
@@ -106,6 +194,8 @@
   <ul>
     <li>集荷先：拠点の住所から集荷先住所までの道路距離（Googleマップ）。最短時間ルート（高速・有料道路を含む）と一般道のみの2通りを表示します（所要時間は渋滞を考慮しない目安）。</li>
     <li>配達先：拠点の店から管轄店（着店）までの店間距離＋精算中継距離（運賃/燃料SC計算用の距離で、実際の道路距離ではありません）。</li>
+    <li>運賃（メガ）：配達先の運賃計算用距離（店間距離＋精算中継距離）と重量（容積1m³＝280kgで換算した重量の大きい方）で基準運賃を引き、率を掛けて100円未満を切り上げます。配達料（有料配達距離＝15km超の部分）、航送料（集荷先・配達先のどちらか一方が北海道のとき200円×重量÷10〔切上げ〕）と、集荷補助（集荷距離〔集荷先のGoogle距離を初期値とし手で変更可、1km未満切上げ〕×単価×重量÷100〔切上げ〕）・輸送実費補助（重量×単価）を加え、消費税10％を加算します。冬期割増は加算しません。</li>
+    <li>運賃（貸切）：拠点の所在地を管轄する運輸局の距離制運賃率表で、距離（集荷先→配達先。Googleマップの最短時間ルートを初期値とし手で変更可。燃料サーチャージ（貸切）と共通）と車種から計算し、率を掛けて100円未満を切り上げ、消費税10％を加算します。</li>
     <li>燃料サーチャージ：メガは配達先の運賃/燃料SC計算用距離と重量、貸切は集荷先→配達先の道路距離（Googleマップ・最短時間ルート）と車格で、選んだ燃料上昇額の表から計算します。</li>
     <li>住所は直接入力するとプルダウンに自動で反映されます。反映された町名が違うときは、プルダウンで選び直してください。</li>
     <li>データ：輸送の手引き（2026年11月24日時点）・距離マスタ（起点21拠点）。計算は社内サーバーで行います。</li>
@@ -130,18 +220,18 @@ const API='https://kyori-api-718307248152.asia-northeast1.run.app';
 const $=(s,r=document)=>r.querySelector(s);
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const SS={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
-let PASS=LS.get('kyori.pass')||SS.get('kyori.pass')||'';
+let PASS=LS.get('kyori.tok')||SS.get('kyori.tok')||'';
 let DATA=null;
 class AuthErr extends Error{}
 async function api(path,body){
-  const r=await fetch(API+path,{method:body?'POST':'GET',headers:Object.assign({'X-Pass':PASS},body?{'Content-Type':'application/json'}:{}),body:body?JSON.stringify(body):undefined});
+  const r=await fetch(API+path,{method:body?'POST':'GET',headers:Object.assign({'Authorization':'Bearer '+PASS},body?{'Content-Type':'application/json'}:{}),body:body?JSON.stringify(body):undefined});
   const j=await r.json().catch(()=>({}));
-  if(r.status===401){LS.del('kyori.pass');throw new AuthErr(j.error||'合言葉が違います');}
+  if(r.status===401){LS.del('kyori.tok');throw new AuthErr(j.error||'ログインしてください');}
   if(!r.ok) throw new Error(j.error||('通信エラー（'+r.status+'）'));
   return j;
 }
 const baseSel=$('#base');
-function markBase(){baseSel.classList.toggle('need',baseSel.value==='');}
+function markBase(){const n=baseSel.value==='';baseSel.classList.toggle('need',n);$('#baseBox').classList.toggle('need',n);}
 const norm=s=>(s||'').normalize('NFKC').replace(/[\s　]/g,'').replace(/ヶ/g,'ケ').replace(/ヵ/g,'カ').replace(/[－‐―ー−]/g,'-');
 let PREFS=[];
 const prefShort=p=>p==='北海道'?p:p.replace(/[都府県]$/,'');
@@ -244,23 +334,27 @@ function road(b,dest){const k=b+'|'+dest; if(roadCache.has(k)) return roadCache.
   const pr=api('/api/road',{b,dest}); roadCache.set(k,pr); pr.catch(()=>roadCache.delete(k)); return pr;}
 function onAuth(e){ if(e instanceof AuthErr){ showGate(e.message); return true;} return false; }
 function render(P){
-  if(typeof resetSC==='function'&&$('#scMega')) resetSC();
+  if(typeof resetSC==='function'&&$('#scMega')) resetSC(); if(typeof resetFare==='function'&&$('#fareOut')) resetFare();
   const token=(P.tok=(P.tok||0)+1);
-  if(baseSel.value===''){P.res.innerHTML='<div style="color:var(--warn);font-size:14px;font-weight:600">上の「拠点」を選んでください。</div>';P.out=null;return;}
+  if(baseSel.value===''){P.res.innerHTML='<div style="color:var(--warn);font-size:14px;font-weight:600">上の「拠点」を選んでください。</div>';P.out=null;if(typeof onPanelOut==='function') onPanelOut(P);return;}
   const base=DATA.bases[+baseSel.value];
-  if(P.pref.value===''||P.city.value===''||P.town.value===''){P.res.innerHTML='<div style="color:var(--sub);font-size:14px">住所を入力するか、プルダウンで選んでください。</div>';P.out=null;return;}
+  if(P.pref.value===''||P.city.value===''||P.town.value===''){P.res.innerHTML='<div style="color:var(--sub);font-size:14px">住所を入力するか、プルダウンで選んでください。</div>';P.out=null;if(typeof onPanelOut==='function') onPanelOut(P);if(typeof onPairChange==='function') setTimeout(onPairChange);return;}
   const pi=+P.pref.value, ci=+P.city.value, city=PREFS[pi].cities[ci];
   const [ri]=P.town.value.split('|').map(Number); const row=city.rows[ri];
   const place=PREFS[pi].p+city.m.replace(' ','')+(P.town.selectedIndex>0||row[0]!=='d'?P.town.options[P.town.selectedIndex].text.replace('【建物】',' ').replace('その他の町名（下記以外）','（下記以外）'):'（下記以外）');
   const dest=P.addr.value.trim()||place.replace(/（下記以外）$/,'').replace(/～/g,'');
   P.out={place,pi,ci,ri,dest};
+  if(typeof onPanelOut==='function') onPanelOut(P);
+  if(typeof onPairChange==='function') setTimeout(onPairChange);
   const origin=base[2]||'';
   const link='<a class="gm" target="_blank" rel="noopener" href="'+esc(gmUrl(origin,dest))+'">';
   if(P.road){
     const head='<div style="font-size:13px;color:var(--sub)">拠点から集荷先までの道路距離<span class="road">Googleマップ</span></div>';
     const show=(main,extra)=>{P.res.innerHTML=head+main+'<div style="margin-top:4px">'+link+'Googleマップでルートを見る</a></div>'+(extra||'');};
     show('<div class="km na" style="color:var(--sub)">計算中…</div>');
+    if(typeof onPickupKm==='function') onPickupKm(null);
     road(base[0],dest).then(({fast:f,local:l})=>{ if(token!==P.tok) return;
+      if(typeof onPickupKm==='function') onPickupKm(f.m);
       const loc=l.err?'取得できませんでした':(fmtKm(l.m)+' km　'+fmtT(l.s));
       show('<div style="font-size:14px;margin-top:2px">最短時間ルート（高速・有料道路を含む）</div><div class="km">'+fmtKm(f.m)+'<small>km</small></div>','<dl><dt>拠点</dt><dd>'+baseLabel(base)+'</dd><dt>所要時間</dt><dd>'+fmtT(f.s)+'（最短時間ルート）</dd></dl><dl style="margin-top:14px"><dt>一般道のみ</dt><dd>'+loc+'</dd></dl><div style="font-size:12px;color:var(--sub)">所要時間は渋滞を考慮しない目安です。</div>'); })
     .catch(e=>{ if(token!==P.tok||onAuth(e)) return; show('<div class="km na">道路距離を取得できませんでした</div>','<div class="msg err">'+esc(e.message)+'</div>'); });
@@ -283,14 +377,17 @@ const scLv=$('#scLv'), scW=$('#scW'), scV=$('#scV');
 const numv=x=>parseFloat(String(x||'').normalize('NFKC').replace(/,/g,''));
 const yen=n=>'<div class="yen">'+n.toLocaleString('ja-JP')+'<small>円</small></div>';
 function scMsg(t,err){return '<div style="color:'+(err?'var(--err)':'var(--sub)')+';font-size:14px">'+esc(t)+'</div>';}
-const WAIT='「計算」を押してください。';
-function resetSC(){ $('#scMega').innerHTML=scMsg(WAIT); $('#scKashi').innerHTML=scMsg(WAIT); }
+const WAIT='「サーチャージ計算」を押してください。';
+window.SCRES={mega:null,kashi:null};
+function scDone(k,v){ SCRES[k]=v; if(typeof updTotal==='function') updTotal(); }
+function resetSC(){ $('#scMega').innerHTML=scMsg(WAIT); $('#scKashi').innerHTML=scMsg(WAIT); scDone('mega',null); scDone('kashi',null); }
 let scMode='mega';
-function setMode(k){scMode=k; LS.set('kyori.sc.mode',k); document.querySelectorAll('.segb').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+function setMode(k){scMode=k; LS.set('kyori.sc.mode',k); if(typeof updTotal==='function') setTimeout(updTotal); document.querySelectorAll('.segb').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
   $('#boxMega').style.display=k==='mega'?'':'none'; $('#boxKashi').style.display=k==='kashi'?'':'none';}
 let scTok=0;
 async function calcMega(){
   const t=++scTok, el=$('#scMega'), lv=scLv.value, P=panels[1], w=numv(scW.value);
+  if(typeof blockMsg==='function'){ const bm=blockMsg(); if(bm){ scDone('mega',null); return el.innerHTML=bm; } }
   if(baseSel.value==='') return el.innerHTML=scMsg('上の「拠点」を選んでください。');
   if(!lv) return el.innerHTML=scMsg('燃料上昇額の段階を選んでください。');
   if(!P||!P.out) return el.innerHTML=scMsg('配達先を入力してください（運賃/燃料SC計算用距離を使います）。');
@@ -299,17 +396,20 @@ async function calcMega(){
   try{
     const r=await api('/api/sc/mega',{b:DATA.bases[+baseSel.value][0],p:P.out.pi,c:P.out.ci,r:P.out.ri,w,lv:+lv}); if(t!==scTok) return;
     if(r.nodata) return el.innerHTML=scMsg('この拠点からの距離データがないため計算できません。',1);
-    el.innerHTML=yen(r.amt)+'<dl><dt>距離</dt><dd>'+fmt(r.dist)+' km → '+(r.nD?'1,000km＋'+r.nD*100+'km':fmt(r.db)+'km帯')+'（配達先の運賃/燃料SC計算用距離）</dd><dt>重量</dt><dd>'+fmt(w)+' kg → '+(r.nW?'1,000kg＋'+r.nW*100+'kg':fmt(r.wb)+'kg帯')+'</dd><dt>燃料上昇額</dt><dd>'+esc(lv)+' 円/L</dd></dl>';
+    scDone('mega',r.amt);
+    el.innerHTML=(typeof noticeHtml==='function'?noticeHtml():'')+yen(r.amt)+'<dl><dt>距離</dt><dd>'+fmt(r.dist)+' km → '+(r.nD?'1,000km＋'+r.nD*100+'km':fmt(r.db)+'km帯')+'（配達先の運賃/燃料SC計算用距離）</dd><dt>重量</dt><dd>'+fmt(w)+' kg → '+(r.nW?'1,000kg＋'+r.nW*100+'kg':fmt(r.wb)+'kg帯')+'</dd><dt>燃料上昇額</dt><dd>'+esc(lv)+' 円/L</dd></dl>';
   }catch(e){ if(t!==scTok||onAuth(e)) return; el.innerHTML=scMsg(e.message,1); }
 }
 async function calcKashi(){
   const t=++scTok, el=$('#scKashi'), lv=scLv.value, A=panels[0], B=panels[1];
+  if(typeof blockMsg==='function'){ const bm=blockMsg(); if(bm){ scDone('kashi',null); return el.innerHTML=bm; } }
   if(!lv) return el.innerHTML=scMsg('燃料上昇額の段階を選んでください。');
-  if(!A||!A.out||!B||!B.out) return el.innerHTML=scMsg('集荷先と配達先を入力してください。');
-  el.innerHTML=scMsg('計算中…（Googleマップで集荷先→配達先の距離を計算しています）');
   try{
-    const r=await api('/api/sc/kashi',{from:A.out.dest,to:B.out.dest,veh:scV.value,lv:+lv}); if(t!==scTok) return;
-    el.innerHTML=yen(r.amt)+'<dl><dt>集荷先→配達先</dt><dd>'+fmtKm(r.m)+' km（Googleマップ・最短時間ルート、'+fmtT(r.s)+'）</dd><dt>距離帯</dt><dd>'+(r.nD?'1,000km＋'+r.nD*50+'km':fmt(r.db)+'km帯')+'</dd><dt>車格</dt><dd>'+esc(scV.options[scV.selectedIndex].text)+'</dd><dt>燃料上昇額</dt><dd>'+esc(lv)+' 円/L</dd></dl>'+'<div style="margin-top:4px"><a class="gm" target="_blank" rel="noopener" href="'+esc(gmUrl(A.out.dest,B.out.dest))+'">Googleマップでルートを見る</a></div>';
+    const km=await kashiKm(el); if(km==null||t!==scTok) return;
+    el.innerHTML=scMsg('計算中…');
+    const r=await api('/api/sc/kashi',{km,veh:scV.value,lv:+lv}); if(t!==scTok) return;
+    scDone('kashi',r.amt);
+    el.innerHTML=(typeof noticeHtml==='function'?noticeHtml():'')+yen(r.amt)+'<dl><dt>集荷先→配達先</dt><dd>'+kmSrcText(km)+'</dd><dt>距離帯</dt><dd>'+(r.nD?'1,000km＋'+r.nD*50+'km':fmt(r.db)+'km帯')+'</dd><dt>車格</dt><dd>'+esc(scV.options[scV.selectedIndex].text)+'</dd><dt>燃料上昇額</dt><dd>'+esc(lv)+' 円/L</dd></dl>'+(A&&A.out&&B&&B.out?'<div style="margin-top:4px"><a class="gm" target="_blank" rel="noopener" href="'+esc(gmUrl(A.out.dest,B.out.dest))+'">Googleマップでルートを見る</a></div>':'');
   }catch(e){ if(t!==scTok||onAuth(e)) return; el.innerHTML=scMsg(e.message,1); }
 }
 function initSC(){
@@ -318,15 +418,174 @@ function initSC(){
   const v=LS.get('kyori.sc.lv'); if(v) scLv.value=v;
   scV.value='11t';
   scLv.onchange=()=>{LS.set('kyori.sc.lv',scLv.value); resetSC();};
-  scV.onchange=()=>{$('#scKashi').innerHTML=scMsg(WAIT);};
-  scW.oninput=()=>{$('#scMega').innerHTML=scMsg(WAIT);};
+  scV.onchange=()=>{$('#scKashi').innerHTML=scMsg(WAIT); scDone('kashi',null);};
+  scW.oninput=()=>{$('#scMega').innerHTML=scMsg(WAIT); scDone('mega',null);};
   $('#calcMega').onclick=calcMega; $('#calcKashi').onclick=calcKashi;
   document.querySelectorAll('.segb').forEach(b=>b.onclick=()=>setMode(b.dataset.k));
   setMode(LS.get('kyori.sc.mode')==='kashi'?'kashi':'mega'); resetSC();
 }
+// ---- 運賃（メガ・貸切） ----
+const FWAIT='「運賃計算」を押してください。';
+const fW=$('#fW'), fV=$('#fV'), fR=$('#fR'), fT=$('#fT'), fPk=$('#fPk');
+const U1=3, U2=3;   // 集荷補助・輸送実費補助の単価（定額）
+// 集荷距離：集荷先のGoogle距離（最短時間ルート）を自動で入れる。手で変えたらその値で計算
+// 貸切の距離：集荷先→配達先のGoogle距離（最短時間ルート）を自動で入れる。運賃・サーチャージの欄は連動。手で変えたらその値で計算
+let GKM=null, pairKey='', pairTok=0;
+function kmFields(){ return [$('#fKm'),$('#scKm')].filter(Boolean); }
+function kmSrcUpd(){ const v=numv(($('#fKm')||{}).value); const t=GKM==null?(v>0?'手入力':''):(v===GKM?'Googleマップ':'手入力（Googleマップ '+GKM+' km）'); document.querySelectorAll('.kmsrc').forEach(e=>e.textContent=t); }
+function kmSrcText(km){ return fmt(km)+' km'+(GKM==null?'（手入力）':km===GKM?'（Googleマップ・最短時間ルート）':'（手入力。Googleマップは '+GKM+' km）'); }
+function kashiReset(){ $('#fareOutK').innerHTML=scMsg(FWAIT); fDone('kashi',null); const s=$('#scKashi'); if(s){ s.innerHTML=scMsg(WAIT); scDone('kashi',null);} }
+// 集荷先・配達先が変わったら距離欄を空にする（Googleの距離は「計算」を押したときに初めて取りに行く）
+function onPairChange(){
+  const A=panels[0], B=panels[1], key=A&&A.out&&B&&B.out&&baseSel.value!==''?A.out.dest+'|'+B.out.dest:'';
+  if(key===pairKey) return; pairKey=key; ++pairTok; GKM=null;
+  kmFields().forEach(x=>x.value=''); kmSrcUpd(); kashiReset();
+}
+// 貸切の距離：欄に数字があればそれを使う。空なら（最初の計算）Googleマップの距離を取りに行って欄に入れる
+async function kashiKm(el){
+  const v=numv(($('#fKm')||{}).value); if(v>0) return v;
+  const A=panels[0], B=panels[1];
+  if(!(A&&A.out&&B&&B.out)){ el.innerHTML=scMsg('集荷先と配達先を入力するか、距離（集荷先→配達先）を入力してください。'); return null; }
+  const t=pairTok; el.innerHTML=scMsg('計算中…（Googleマップで集荷先→配達先の距離を取得しています）');
+  const r=await api('/api/route',{from:A.out.dest,to:B.out.dest}); if(t!==pairTok) return null;
+  GKM=Math.round(r.m/100)/10; kmFields().forEach(x=>x.value=String(GKM)); kmSrcUpd(); return GKM;
+}
+function onPickupKm(m){ fPk.value=m==null?'':String(Math.round(m/100)/10); $('#fareOut').innerHTML=scMsg(FWAIT); fDone('mega',null); }
+const yenL=n=>(n<0?'－':'')+Math.abs(n).toLocaleString('ja-JP')+' 円';
+window.FRES={mega:null,kashi:null}; let fMode='mega';
+const RATE_DEF={mega:80,kashi:100};
+function fDone(k,v){ FRES[k]=v; if(v==null){ if(k==='mega') FM=null; else FK=null; } }
+function resetFare(){ $('#fareOut').innerHTML=scMsg(FWAIT); $('#fareOutK').innerHTML=scMsg(FWAIT); fDone('mega',null); fDone('kashi',null); }
+let FM=null, FK=null;   // 最後に計算した運賃（メガ・貸切）
+function updTotal(){ drawMega(); drawKashi(); }
+function scRow(k){ const S=SCRES[k], lv=scLv&&scLv.value?scLv.value+' 円/L':'';
+  return '<tr class="scr"><td>燃料サーチャージ</td><td>'+(S==null?'<span class="pend">未計算：下の「サーチャージ計算」を押すと加算されます</span>':(k==='mega'?'メガ':'貸切')+(lv?'・燃料上昇額 '+lv:''))+'</td><td class="v">'+(S==null?'—':yenL(S))+'</td></tr>'; }
+function sumRows(net,S){ const sub=net+(S||0), tax=Math.round(sub*0.1);
+  return {sub,tax,html:'<tr class="sum"><td>合計（税抜）</td><td></td><td class="v">'+yenL(sub)+'</td></tr><tr><td>消費税（10％）</td><td></td><td class="v">'+yenL(tax)+'</td></tr>'}; }
+function drawMega(){ const el=$('#fareOut'); if(!el||!FM) return; const r=FM.r, S=SCRES.mega;
+  let rows='<tr><td>運賃</td><td>基準運賃 × 率 '+r.rate+'％（100円未満切上げ）</td><td class="v">'+yenL(r.fare)+'</td></tr>';
+  r.items.forEach(x=>rows+='<tr><td>'+esc(x.k)+'</td><td>'+esc(x.d||'')+'</td><td class="v">'+yenL(x.v)+'</td></tr>');
+  rows+=scRow('mega'); const s=sumRows(r.net,S); rows+=s.html; FRES.mega=r.net;
+  el.innerHTML=noticeHtml()+'<div class="fres"><div><div class="cap">'+(S==null?'運賃・料金の合計（税込）<span class="pend">※燃料サーチャージ未計算</span>':'運賃・料金＋燃料サーチャージの合計（税込）')+'</div>'+yen(s.sub+s.tax)+'<table class="fb">'+rows+'</table>'+(FM.pkNote?'<div class="msg warn">'+esc(FM.pkNote)+'</div>':'')+'</div>'+FM.info+'</div>'; }
+function drawKashi(){ const el=$('#fareOutK'); if(!el||!FK) return; const r=FK.r, S=SCRES.kashi;
+  let rows='<tr><td>運賃</td><td>基準運賃 × 率 '+r.rate+'％（100円未満切上げ）</td><td class="v">'+yenL(r.fare)+'</td></tr>'+scRow('kashi');
+  const s=sumRows(r.fare,S); rows+=s.html; FRES.kashi=r.fare;
+  el.innerHTML=noticeHtml()+'<div class="fres"><div><div class="cap">'+(S==null?'貸切運賃（税込）<span class="pend">※燃料サーチャージ未計算</span>':'貸切運賃＋燃料サーチャージの合計（税込）')+'</div>'+yen(s.sub+s.tax)+'<table class="fb">'+rows+'</table></div>'+FK.info+'</div>'; }
+function rateBack(){ fR.value=String(RATE_DEF[fMode]); }
+function rateOk(el){ const rate=numv(fR.value); if(!(rate>=40&&rate<=110)){ el.innerHTML=scMsg('率は40〜110の範囲で入力してください。',1); return null;} return rate; }
+let fTok=0;
+async function calcFareUI(){
+  const t=++fTok, el=$('#fareOut'), P=panels[1], w=fW.value.trim()===''?0:numv(fW.value), vol=fV.value.trim()===''?0:numv(fV.value);
+  if(baseSel.value==='') return el.innerHTML=scMsg('上の「拠点」を選んでください。');
+  if(!P||!P.out) return el.innerHTML=scMsg('配達先を入力してください（運賃計算用距離を使います）。');
+  { const bm=blockMsg(); if(bm){ fDone('mega',null); return el.innerHTML=bm; } }
+  if(!(w>=0)||!(vol>=0)) return el.innerHTML=scMsg('重量・容積は数字で入力してください。',1);
+  if(!(w>0)&&!(vol>0)) return el.innerHTML=scMsg('重量か容積を入力してください（両方あるときは大きい方の重量で計算します）。');
+  const rate=rateOk(el); if(rate==null) return;
+  el.innerHTML=scMsg('計算中…');
+  try{
+    const r=await api('/api/fare',{b:DATA.bases[+baseSel.value][0],p:P.out.pi,c:P.out.ci,r:P.out.ri,w,vol,rate}); if(t!==fTok) return;
+    rateBack();
+    if(r.nodata) return el.innerHTML=scMsg('この拠点からの距離データがないため計算できません。',1);
+    if(r.zero) return el.innerHTML=scMsg('店間距離が0km（拠点の管轄内）のため、この表では計算できません。',1);
+    const band=(n,unit,b)=>n?'1,000'+unit+'＋'+fmt(n*100)+unit:fmt(b)+unit+'帯';
+    // 集荷補助・輸送実費補助（運賃計算重量で計算）
+    const u1=U1, u2=U2, A=panels[0]; let pkNote='';
+    if(u1>0){ const pkm=fPk.value.trim()===''?NaN:numv(fPk.value);
+      if(pkm>0){ const km=Math.ceil(pkm), n=Math.ceil(r.w/100);   // 集荷距離は1km未満切り上げ
+        r.items.push({k:'集荷補助',d:fmt(pkm)+'km→'+fmt(km)+'km × '+u1+'円 × '+n+'（'+fmt(r.w)+'kg÷100 切上げ）',v:Math.round(km*u1*n)}); }
+      else pkNote=(A&&A.out?'集荷補助：集荷距離が入っていないため計算していません（集荷先の道路距離が出ない場合は手で入れてください）。':'集荷補助：集荷先が未入力のため計算していません。'); }
+    // 航送料：集荷先と配達先のどちらか一方だけが北海道のとき 200円×（重量÷10 切上げ）
+    { const bp=(DATA.bases[+baseSel.value][2]||'').startsWith('北海道'), pickHk=A&&A.out?PREFS[A.out.pi].p==='北海道':bp, delHk=PREFS[P.out.pi].p==='北海道';
+      if(pickHk!==delHk){ const n=Math.ceil(r.w/10); r.items.push({k:'航送料',d:'200円 × '+fmt(n)+'（'+fmt(r.w)+'kg÷10 切上げ）'+(A&&A.out?'':'※集荷先未入力のため拠点で判定'),v:200*n}); } }
+    if(u2>0) r.items.push({k:'輸送実費補助',d:fmt(r.w)+'kg × '+u2+'円',v:Math.round(r.w*u2)});
+    r.net=r.fare+r.items.reduce((s,x)=>s+x.v,0); r.tax=Math.round(r.net*0.1); r.total=r.net+r.tax;
+    if(scW&&String(r.w)!==scW.value){ scW.value=String(r.w); $('#scMega').innerHTML=scMsg(WAIT); SCRES.mega=null; }
+    FM={r,pkNote,info:'<dl><dt>運賃計算距離</dt><dd>'+fmt(r.d)+' km（店間 '+fmt(r.d0)+' km＋精算中継 '+fmt(r.add)+' km）</dd>'
+      +'<dt>運賃計算重量</dt><dd>'+fmt(r.w)+' kg'+(r.volW?(w>0?'（実重量 '+fmt(w)+' kg／容積換算 '+fmt(r.volW)+' kg の大きい方）':'（容積 '+fV.value+' m³ × 280kg）'):'')+'</dd>'
+      +'<dt class="ref2">参考：基準運賃</dt><dd class="ref2">'+yenL(r.b.amt)+'（'+band(r.b.nD,'km',r.b.db)+' × '+band(r.b.nW,'kg',r.b.wb)+'、率を掛ける前）</dd></dl>'};
+    drawMega();
+  }catch(e){ if(t!==fTok||onAuth(e)) return; el.innerHTML=scMsg(e.message,1); }
+}
+async function calcFareK(){
+  const t=++fTok, el=$('#fareOutK'), A=panels[0], B=panels[1];
+  if(baseSel.value==='') return el.innerHTML=scMsg('上の「拠点」を選んでください。');
+  { const bm=blockMsg(); if(bm){ fDone('kashi',null); return el.innerHTML=bm; } }
+  const rate=rateOk(el); if(rate==null) return;
+  try{
+    const km=await kashiKm(el); if(km==null||t!==fTok) return;
+    const q={b:DATA.bases[+baseSel.value][0],km,ton:+fT.value,rate};
+    el.innerHTML=scMsg('計算中…');
+    const r=await api('/api/fare/kashi',q); if(t!==fTok) return;
+    rateBack();
+    if(r.nobureau) return el.innerHTML=scMsg('拠点を管轄する運輸局（'+(r.bureau||'不明')+'）の貸切運賃表がないため計算できません。',1);
+    const veh=fT.options[fT.selectedIndex].text; r.rate=rate;
+    FK={r,info:'<dl><dt>適用した運賃表</dt><dd>'+esc(r.bureau)+'運輸局（拠点の所在地を管轄）</dd><dt>集荷先→配達先</dt><dd>'+kmSrcText(km)+'</dd><dt>車種</dt><dd>'+esc(veh)+'</dd>'
+      +'<dt class="ref2">参考：基準運賃</dt><dd class="ref2">'+yenL(r.base)+'（'+(r.nD?'1,000km＋'+fmt(r.nD*50)+'km':fmt(r.db)+'km帯')+' × '+(r.n2?'14トン車＋2トン×'+r.n2:r.col+'トン車まで')+'、率を掛ける前）</dd></dl>'};
+    drawKashi();
+  }catch(e){ if(t!==fTok||onAuth(e)) return; el.innerHTML=scMsg(e.message,1); }
+}
+function setFMode(k){ fMode=k; LS.set('kyori.fare.mode',k); rateBack(); if(typeof setMode==='function') setMode(k); document.querySelectorAll('.segf').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  $('#boxFM').style.display=k==='mega'?'':'none'; $('#boxFK').style.display=k==='kashi'?'':'none'; }
+function initFare(){
+  [[2,'2トン車'],[4,'4トン車'],[6,'6トン車'],[10,'10トン車'],[14,'大型（13ｔ車・14トン車まで）']].forEach(([x,t])=>fT.add(new Option(t,x)));
+  fT.value='14';
+  const syncVeh=()=>{ const v=+fT.value, sv=v<=2?'2t':v<=4?'4t':'11t'; if(scV.value!==sv){ scV.value=sv; scV.onchange&&scV.onchange(); } };
+  [fW,fV,fPk].forEach(x=>x.oninput=()=>{$('#fareOut').innerHTML=scMsg(FWAIT); fDone('mega',null);});
+  fR.oninput=resetFare;
+  fT.onchange=()=>{$('#fareOutK').innerHTML=scMsg(FWAIT); fDone('kashi',null); syncVeh();};
+  kmFields().forEach(x=>x.oninput=()=>{ kmFields().forEach(y=>{ if(y!==x) y.value=x.value; }); kmSrcUpd(); kashiReset(); });
+  $('#calcFare').onclick=calcFareUI; $('#calcFareK').onclick=calcFareK;
+  document.querySelectorAll('.segf').forEach(b=>b.onclick=()=>setFMode(b.dataset.k));
+  setFMode(LS.get('kyori.fare.mode')==='kashi'?'kashi':'mega'); resetFare(); syncVeh();
+}
+// ---- 注意地域（配達不能・お知らせ）：管理者が登録したマスタに当てはまる住所に目立つ表示。不能は計算しない ----
+let NOTICES=[];
+async function loadNotices(){ try{ NOTICES=(await api('/api/notices',{})).list||[]; }catch(e){ if(onAuth(e)) return; NOTICES=[]; } panels.forEach(onPanelOut); }
+const SIDE_LABEL={del:'配達先',pick:'集荷先'};
+function noticeMatch(P){
+  if(!P||!P.out) return [];
+  const side=P===panels[0]?'pick':'del', pref=PREFS[P.out.pi].p, cm=PREFS[P.out.pi].cities[P.out.ci].m, txt=norm(P.out.dest+' '+P.out.place);
+  return NOTICES.filter(n=>n.on&&(n.side==='both'||n.side===side)&&n.pref===pref
+    &&(!n.city||cm===n.city||cm.startsWith(n.city+' '))&&(!n.kw||txt.includes(norm(n.kw)))).map(n=>Object.assign({at:side},n));
+}
+function ntcBox(n){ const ng=n.kind==='ng';
+  return '<div class="ntc '+(ng?'ng':'cau')+'"><span class="ntag">'+(ng?(n.at==='pick'?'集荷不能':'配達不能'):'注意')+'</span>'+SIDE_LABEL[n.at]+'：'+esc(n.msg)+(ng?'<div class="ntc2">この地域は運賃・燃料サーチャージを計算しません。</div>':'')+'</div>'; }
+function allMatches(){ return [].concat(noticeMatch(panels[0]),noticeMatch(panels[1])); }
+function noticeHtml(){ return allMatches().map(ntcBox).join(''); }
+function blockMsg(){ const m=allMatches(); return m.some(n=>n.kind==='ng')?m.map(ntcBox).join(''):''; }
+function onPanelOut(P){
+  if(!P||!P.res) return; let b=P.res.previousElementSibling;
+  if(!b||!b.classList.contains('ntcwrap')){ b=document.createElement('div'); b.className='ntcwrap'; P.res.parentNode.insertBefore(b,P.res); }
+  b.innerHTML=noticeMatch(P).map(ntcBox).join('');
+}
 // ---- 合言葉 ----
-function showGate(msg){ $('#gate').style.display='flex'; $('#gateMsg').textContent=msg||''; setTimeout(()=>$('#gatePass').focus(),50); }
-$('#gateForm').onsubmit=e=>{ e.preventDefault(); PASS=$('#gatePass').value; if($('#gateKeep').checked) LS.set('kyori.pass',PASS); SS.set('kyori.pass',PASS); start(); };
+// ---- ログイン（ID・パスワード） ----
+function showGate(msg){ $('#gate').style.display='flex'; $('#gateMsg').textContent=msg||''; setTimeout(()=>($('#gateId').value?$('#gatePass'):$('#gateId')).focus(),50); }
+$('#gateForm').onsubmit=async e=>{ e.preventDefault(); $('#gateMsg').textContent='';
+  try{ const r=await api('/api/login',{id:$('#gateId').value.trim().normalize('NFKC'),pw:$('#gatePass').value,keep:$('#gateKeep').checked});
+    PASS=r.token; if($('#gateKeep').checked) LS.set('kyori.tok',PASS); SS.set('kyori.tok',PASS); ME=r.user; $('#gatePass').value=''; start(); }
+  catch(e){ $('#gateMsg').textContent=e.message; } };
+let ME=null;
+function logout(){ LS.del('kyori.tok'); SS.set('kyori.tok',''); PASS=''; ME=null; location.reload(); }
+function showWho(){
+  let w=$('#who'); if(!w){ w=document.createElement('div'); w.id='who'; w.className='who'; $('header').appendChild(w); }
+  w.innerHTML='<span>'+esc(ME.name)+'（'+esc(ME.id)+'）</span><button type="button" class="ghost" id="pwdBtn">パスワード変更</button><button type="button" class="ghost" id="logoutBtn">ログアウト</button>';
+  $('#logoutBtn').onclick=logout; $('#pwdBtn').onclick=()=>showPwd(false);
+  if(ME.init&&!SS.get('kyori.pwlater')) showPwd(true);
+  loadNotices();
+  if(ME.admin) loadAdmin();   // 管理者のときだけ、サーバーから管理画面を受け取って表示する
+}
+// パスワード変更（初期パスワード 8888 のままのときはログイン後に案内）
+function showPwd(first){ $('#pwd').style.display='flex'; $('#pwdMsg').textContent=''; ['#pwCur','#pwNew','#pwNew2'].forEach(s=>$(s).value='');
+  $('#pwdLead').textContent=first?'初期パスワード（8888）のままです。英数字4〜10文字の自分のパスワードに変えてください。':'英数字4〜10文字で決めてください。'; setTimeout(()=>$('#pwCur').focus(),50); }
+$('#pwdLater').onclick=()=>{ SS.set('kyori.pwlater','1'); $('#pwd').style.display='none'; };
+$('#pwdForm').onsubmit=async e=>{ e.preventDefault(); const el=$('#pwdMsg'); el.style.color='var(--err)';
+  const n=$('#pwNew').value; if(!/^[A-Za-z0-9]{4,10}$/.test(n)) return el.textContent='新しいパスワードは英数字4〜10文字で入れてください。';
+  if(n!==$('#pwNew2').value) return el.textContent='新しいパスワードが2回とも同じになっていません。';
+  try{ const r=await api('/api/password',{cur:$('#pwCur').value,pw:n}); ME.init=false; el.style.color='var(--ok)'; el.textContent=r.msg; setTimeout(()=>$('#pwd').style.display='none',900); }
+  catch(err){ if(onAuth(err)) return; el.textContent=err.message; } };
+async function loadAdmin(){ try{ const r=await fetch(API+'/api/admin/ui',{headers:{'Authorization':'Bearer '+PASS}}); if(!r.ok) return; new Function(await r.text())(); }catch(e){} }
 let started=false;
 async function start(){
   if(!PASS){ showGate(''); return; }
@@ -334,7 +593,8 @@ async function start(){
     if(!DATA){ DATA=await api('/api/struct'); }
     else { await api('/api/struct'); }
   }catch(e){ if(onAuth(e)) return; document.getElementById('grid').innerHTML='<div class="msg err" style="padding:20px">サーバーにつながりません：'+esc(e.message)+'</div>'; return; }
-  $('#gate').style.display='none';
+  try{ if(!ME) ME=(await api('/api/me',{})).user; }catch(e){ if(onAuth(e)) return; }
+  $('#gate').style.display='none'; showWho();
   if(started){ roadCache.clear(); panels.forEach(render); return; }
   started=true;
   PREFS=DATA.prefs.map(([p,cities])=>({p,cities:cities.map(([m,rows])=>({m,mN:norm(m),parts:m.split(' '),rows}))}));
@@ -342,7 +602,7 @@ async function start(){
   DATA.bases.forEach(([c,n],i)=>baseSel.add(new Option(c+'　'+n,i)));
   {const saved=LS.get('kyori.base.v2'); const i=DATA.bases.findIndex(b=>b[0]===saved); baseSel.value=i<0?'':String(i);}
   markBase();
-  makePanel('集荷先'); makePanel('配達先'); panels[0].road=true; initSC();
+  makePanel('集荷先'); makePanel('配達先'); panels[0].road=true; initSC(); initFare();
   panels.forEach(render);
   baseSel.onchange=()=>{markBase(); if(baseSel.value!=='') LS.set('kyori.base.v2',DATA.bases[+baseSel.value][0]); panels.forEach(render);};
   $('#clearAll').onclick=()=>panels.forEach(P=>{P.addr.value='';P.pref.value='';P.fill.fillCity();setMsg(P,'');render(P);});
