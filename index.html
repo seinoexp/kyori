@@ -108,6 +108,11 @@
   .fres{display:grid;grid-template-columns:auto 1fr;gap:4px 28px;align-items:start} .fres dl{margin-top:22px} .fres>table{justify-self:start}
   @media (max-width:860px){.fres{grid-template-columns:1fr} .fres dl{margin-top:4px}}
   .cap{font-size:12px;color:var(--sub)} .hnote{font-size:12px;color:var(--sub);font-weight:400}
+  .kroute{margin-top:8px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:#f8fafc;font-size:13px}
+  .kroute .cap{margin-bottom:2px} .knote{font-size:12px;color:#8a5300;margin-top:3px}
+  .kroute{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:6px 24px} .kr{border-collapse:collapse;font-size:13px;margin-top:2px} .kr td{padding:1px 8px 1px 0} .kr td.v{text-align:right;white-space:nowrap} .knote2{font-size:11px;color:var(--sub)}
+  @media (max-width:860px){.kroute{grid-template-columns:1fr}}
+  .ntcl{margin:4px 0 2px 18px;padding:0;font-weight:500;font-size:13px} .ntcok{margin-left:10px;font:inherit;font-weight:700;padding:3px 12px;border:0;border-radius:6px;background:#e08a00;color:#fff;cursor:pointer}
   footer{margin:10px auto 20px;font-size:12px}
   .solo{font-size:12px;font-weight:700;color:#fff;background:#e8590c;border-radius:10px;padding:2px 10px}
   #fare{border-left:5px solid var(--accent)}
@@ -387,7 +392,7 @@ function setMode(k){scMode=k; LS.set('kyori.sc.mode',k); if(typeof updTotal==='f
 let scTok=0;
 async function calcMega(){
   const t=++scTok, el=$('#scMega'), lv=scLv.value, P=panels[1], w=numv(scW.value);
-  if(typeof blockMsg==='function'){ const bm=blockMsg(); if(bm){ scDone('mega',null); return el.innerHTML=bm; } }
+  if(typeof blockMsg==='function'){ const bm=blockMsg('calcMega'); if(bm){ scDone('mega',null); return el.innerHTML=bm; } }
   if(baseSel.value==='') return el.innerHTML=scMsg('上の「拠点」を選んでください。');
   if(!lv) return el.innerHTML=scMsg('燃料上昇額の段階を選んでください。');
   if(!P||!P.out) return el.innerHTML=scMsg('配達先を入力してください（運賃/燃料SC計算用距離を使います）。');
@@ -402,7 +407,7 @@ async function calcMega(){
 }
 async function calcKashi(){
   const t=++scTok, el=$('#scKashi'), lv=scLv.value, A=panels[0], B=panels[1];
-  if(typeof blockMsg==='function'){ const bm=blockMsg(); if(bm){ scDone('kashi',null); return el.innerHTML=bm; } }
+  if(typeof blockMsg==='function'){ const bm=blockMsg('calcKashi'); if(bm){ scDone('kashi',null); return el.innerHTML=bm; } }
   if(!lv) return el.innerHTML=scMsg('燃料上昇額の段階を選んでください。');
   try{
     const km=await kashiKm(el); if(km==null||t!==scTok) return;
@@ -430,7 +435,7 @@ const fW=$('#fW'), fV=$('#fV'), fR=$('#fR'), fT=$('#fT'), fPk=$('#fPk');
 const U1=3, U2=3;   // 集荷補助・輸送実費補助の単価（定額）
 // 集荷距離：集荷先のGoogle距離（最短時間ルート）を自動で入れる。手で変えたらその値で計算
 // 貸切の距離：集荷先→配達先のGoogle距離（最短時間ルート）を自動で入れる。運賃・サーチャージの欄は連動。手で変えたらその値で計算
-let GKM=null, pairKey='', pairTok=0;
+let GKM=null, KROUTE=null, pairKey='', pairTok=0;
 function kmFields(){ return [$('#fKm'),$('#scKm')].filter(Boolean); }
 function kmSrcUpd(){ const v=numv(($('#fKm')||{}).value); const t=GKM==null?(v>0?'手入力':''):(v===GKM?'Googleマップ':'手入力（Googleマップ '+GKM+' km）'); document.querySelectorAll('.kmsrc').forEach(e=>e.textContent=t); }
 function kmSrcText(km){ return fmt(km)+' km'+(GKM==null?'（手入力）':km===GKM?'（Googleマップ・最短時間ルート）':'（手入力。Googleマップは '+GKM+' km）'); }
@@ -438,7 +443,7 @@ function kashiReset(){ $('#fareOutK').innerHTML=scMsg(FWAIT); fDone('kashi',null
 // 集荷先・配達先が変わったら距離欄を空にする（Googleの距離は「計算」を押したときに初めて取りに行く）
 function onPairChange(){
   const A=panels[0], B=panels[1], key=A&&A.out&&B&&B.out&&baseSel.value!==''?A.out.dest+'|'+B.out.dest:'';
-  if(key===pairKey) return; pairKey=key; ++pairTok; GKM=null;
+  if(key===pairKey) return; pairKey=key; ++pairTok; GKM=null; KROUTE=null;
   kmFields().forEach(x=>x.value=''); kmSrcUpd(); kashiReset();
 }
 // 貸切の距離：欄に数字があればそれを使う。空なら（最初の計算）Googleマップの距離を取りに行って欄に入れる
@@ -448,7 +453,7 @@ async function kashiKm(el){
   if(!(A&&A.out&&B&&B.out)){ el.innerHTML=scMsg('集荷先と配達先を入力するか、距離（集荷先→配達先）を入力してください。'); return null; }
   const t=pairTok; el.innerHTML=scMsg('計算中…（Googleマップで集荷先→配達先の距離を取得しています）');
   const r=await api('/api/route',{from:A.out.dest,to:B.out.dest}); if(t!==pairTok) return null;
-  GKM=Math.round(r.m/100)/10; kmFields().forEach(x=>x.value=String(GKM)); kmSrcUpd(); return GKM;
+  GKM=Math.round(r.m/100)/10; KROUTE=r; kmFields().forEach(x=>x.value=String(GKM)); kmSrcUpd(); return GKM;
 }
 function onPickupKm(m){ fPk.value=m==null?'':String(Math.round(m/100)/10); $('#fareOut').innerHTML=scMsg(FWAIT); fDone('mega',null); }
 const yenL=n=>(n<0?'－':'')+Math.abs(n).toLocaleString('ja-JP')+' 円';
@@ -470,7 +475,19 @@ function drawMega(){ const el=$('#fareOut'); if(!el||!FM) return; const r=FM.r, 
 function drawKashi(){ const el=$('#fareOutK'); if(!el||!FK) return; const r=FK.r, S=SCRES.kashi;
   let rows='<tr><td>運賃</td><td>基準運賃 × 率 '+r.rate+'％（100円未満切上げ）</td><td class="v">'+yenL(r.fare)+'</td></tr>'+scRow('kashi');
   const s=sumRows(r.fare,S); rows+=s.html; FRES.kashi=r.fare;
-  el.innerHTML=noticeHtml()+'<div class="fres"><div><div class="cap">'+(S==null?'貸切運賃（税込）<span class="pend">※燃料サーチャージ未計算</span>':'貸切運賃＋燃料サーチャージの合計（税込）')+'</div>'+yen(s.sub+s.tax)+'<table class="fb">'+rows+'</table></div>'+FK.info+'</div>'; }
+  el.innerHTML=noticeHtml()+'<div class="fres"><div><div class="cap">'+(S==null?'貸切運賃（税込）<span class="pend">※燃料サーチャージ未計算</span>':'貸切運賃＋燃料サーチャージの合計（税込）')+'</div>'+yen(s.sub+s.tax)+'<table class="fb">'+rows+'</table></div>'+FK.info+'</div>'+kRouteHtml(); }
+// 貸切のルート（集荷先→配達先）：最短時間ルートと一般道のみ、Googleマップへのリンク
+function kRouteHtml(){ const A=panels[0], B=panels[1]; if(!(A&&A.out&&B&&B.out)) return '';
+  const R=KROUTE, ft=s=>fmtT(s);
+  let L='<div class="cap">ルート（集荷先 → 配達先）<span class="road">Googleマップ</span></div>';
+  if(R){ L+='<div>最短時間ルート（高速・有料道路を含む）：<b>'+fmtKm(R.m)+' km</b>　'+ft(R.s)+'</div>';
+    L+='<div>一般道のみ：'+(R.local&&!R.local.err?fmtKm(R.local.m)+' km　'+ft(R.local.s):'取得できませんでした')+'</div>'; }
+  L+='<div style="margin-top:4px"><a href="'+gmUrl(A.out.dest,B.out.dest)+'" target="_blank" rel="noopener">Googleマップでルートを見る</a></div>';
+  L+='<div class="knote">※Googleマップは普通車のルートです。大型車の通行規制は考慮されていないため、必要に応じて距離を直して再計算してください。</div>';
+  let Rt='';
+  if(R&&R.roads&&R.roads.length) Rt='<div class="cap">主な利用道路（最短時間ルート）</div><table class="kr">'+R.roads.map(x=>'<tr><td>'+esc(x.n)+'</td><td class="v">'+fmt(x.km)+' km</td></tr>').join('')+'</table><div class="knote2">距離は道路名が案内に出た区間の目安です。</div>';
+  else if(R) Rt='<div class="cap">主な利用道路</div><div class="knote2">道路名を取得できませんでした。</div>';
+  return '<div class="kroute"><div>'+L+'</div><div>'+Rt+'</div></div>'; }
 function rateBack(){ fR.value=String(RATE_DEF[fMode]); }
 function rateOk(el){ const rate=numv(fR.value); if(!(rate>=40&&rate<=110)){ el.innerHTML=scMsg('率は40〜110の範囲で入力してください。',1); return null;} return rate; }
 let fTok=0;
@@ -478,7 +495,7 @@ async function calcFareUI(){
   const t=++fTok, el=$('#fareOut'), P=panels[1], w=fW.value.trim()===''?0:numv(fW.value), vol=fV.value.trim()===''?0:numv(fV.value);
   if(baseSel.value==='') return el.innerHTML=scMsg('上の「拠点」を選んでください。');
   if(!P||!P.out) return el.innerHTML=scMsg('配達先を入力してください（運賃計算用距離を使います）。');
-  { const bm=blockMsg(); if(bm){ fDone('mega',null); return el.innerHTML=bm; } }
+  { const bm=blockMsg('calcFare'); if(bm){ fDone('mega',null); return el.innerHTML=bm; } }
   if(!(w>=0)||!(vol>=0)) return el.innerHTML=scMsg('重量・容積は数字で入力してください。',1);
   if(!(w>0)&&!(vol>0)) return el.innerHTML=scMsg('重量か容積を入力してください（両方あるときは大きい方の重量で計算します）。');
   const rate=rateOk(el); if(rate==null) return;
@@ -510,7 +527,7 @@ async function calcFareUI(){
 async function calcFareK(){
   const t=++fTok, el=$('#fareOutK'), A=panels[0], B=panels[1];
   if(baseSel.value==='') return el.innerHTML=scMsg('上の「拠点」を選んでください。');
-  { const bm=blockMsg(); if(bm){ fDone('kashi',null); return el.innerHTML=bm; } }
+  { const bm=blockMsg('calcFareK'); if(bm){ fDone('kashi',null); return el.innerHTML=bm; } }
   const rate=rateOk(el); if(rate==null) return;
   try{
     const km=await kashiKm(el); if(km==null||t!==fTok) return;
@@ -539,25 +556,62 @@ function initFare(){
   document.querySelectorAll('.segf').forEach(b=>b.onclick=()=>setFMode(b.dataset.k));
   setFMode(LS.get('kyori.fare.mode')==='kashi'?'kashi':'mega'); resetFare(); syncVeh();
 }
-// ---- 注意地域（配達不能・お知らせ）：管理者が登録したマスタに当てはまる住所に目立つ表示。不能は計算しない ----
-let NOTICES=[];
+// ---- 注意地域（配達不能・配達条件）：管理者が登録したマスタに当てはまる住所に目立つ表示。不能は計算しない ----
+// マスタ1件：pref 都道府県 / city 市区町村（空＝全域） / town 町・村（、区切り・任意） / kw 地名（、区切り・任意） / fac 地名が施設名
+// 住所が市区町村（町）までしか入っていないときに、その中に地名指定の配達条件があれば「確認」を出し、確認してから計算する
+let NOTICES=[], NTC_OK=new Set();
 async function loadNotices(){ try{ NOTICES=(await api('/api/notices',{})).list||[]; }catch(e){ if(onAuth(e)) return; NOTICES=[]; } panels.forEach(onPanelOut); }
 const SIDE_LABEL={del:'配達先',pick:'集荷先'};
-function noticeMatch(P){
-  if(!P||!P.out) return [];
-  const side=P===panels[0]?'pick':'del', pref=PREFS[P.out.pi].p, cm=PREFS[P.out.pi].cities[P.out.ci].m, txt=norm(P.out.dest+' '+P.out.place);
-  return NOTICES.filter(n=>n.on&&(n.side==='both'||n.side===side)&&n.pref===pref
-    &&(!n.city||cm===n.city||cm.startsWith(n.city+' '))&&(!n.kw||txt.includes(norm(n.kw)))).map(n=>Object.assign({at:side},n));
+const splitL=s=>String(s||'').split(/[、,，]/).map(x=>x.trim()).filter(Boolean);
+function ntcEval(P){
+  const out={hit:[],warn:[]};
+  if(!P||!P.out) return out;
+  const side=P===panels[0]?'pick':'del', pref=PREFS[P.out.pi].p, cm=PREFS[P.out.pi].cities[P.out.ci].m;
+  // 住所から都道府県・市区町村（郡は省略されることもある）を取り除いた残り
+  const strip=(s,arr)=>{ for(const a of arr){ const k=norm(a); if(k&&s.startsWith(k)) return s.slice(k.length); } return s; };
+  const restOf=t=>strip(strip(norm(t).replace(/（下記以外）|\(下記以外\)|～/g,''),[pref]),[cm.replace(' ',''),cm.split(' ').pop()]).replace(/^大字/,'');
+  const R=[restOf(P.out.dest)], d0=norm(P.out.dest);   // 入力した住所（プルダウンなら選んだ地名）で判定
+  NOTICES.forEach(n=>{
+    if(!n.on||!(n.side==='both'||n.side===side)||n.pref!==pref) return;
+    if(n.city&&!(cm===n.city||cm.startsWith(n.city+' '))) return;
+    const towns=splitL(n.town).map(norm), all=splitL(n.kw).map(norm), kws=all.filter(k=>!k.startsWith('!')), exc=all.filter(k=>k.startsWith('!')).map(k=>k.slice(1));   // 「!地名」は除外
+    let best=null;   // 0:町も地名も当てはまる 1:町までは当てはまる（または町の指定なし） 2:当てはまらない
+    R.forEach(r=>{ const t=towns.find(x=>r.startsWith(x)); const townOk=!towns.length||!!t;
+      const r2=(t?r.slice(t.length):r).replace(/^大字/,'');
+      const kwOk=(!kws.length||kws.some(k=>r2.startsWith(k)))&&!exc.some(k=>r2.startsWith(k));
+      const lv=townOk&&kwOk?0:townOk?1:2, empty=r2==='';
+      if(best==null||lv<best.lv) best={lv,empty,townOk,emptyCity:r===''}; });
+    const N=Object.assign({at:side},n);
+    if(n.fac){ if(best.townOk) out.hit.push(Object.assign(N,{kind:'cau'})); return; }   // 施設名は住所に出ないので、町に入ったら注意として表示
+    if(best.lv===0){ out.hit.push(N); return; }
+    // 町名・地名まで入っていないとき（残りが空）だけ確認を出す
+    if((best.lv===1&&best.empty)||(best.lv===2&&best.emptyCity)) out.warn.push(Object.assign(N,{key:side+'|'+d0+'|'+n.id}));
+  });
+  return out;
 }
+const noticeMatch=P=>ntcEval(P).hit;
+const areaText=n=>(n.city||'全域')+(n.town?' '+n.town:'')+(n.kw?'（'+n.kw+'）':'');
 function ntcBox(n){ const ng=n.kind==='ng';
-  return '<div class="ntc '+(ng?'ng':'cau')+'"><span class="ntag">'+(ng?(n.at==='pick'?'集荷不能':'配達不能'):'注意')+'</span>'+SIDE_LABEL[n.at]+'：'+esc(n.msg)+(ng?'<div class="ntc2">この地域は運賃・燃料サーチャージを計算しません。</div>':'')+'</div>'; }
-function allMatches(){ return [].concat(noticeMatch(panels[0]),noticeMatch(panels[1])); }
-function noticeHtml(){ return allMatches().map(ntcBox).join(''); }
-function blockMsg(){ const m=allMatches(); return m.some(n=>n.kind==='ng')?m.map(ntcBox).join(''):''; }
+  return '<div class="ntc '+(ng?'ng':'cau')+'"><span class="ntag">'+(ng?(n.at==='pick'?'集荷不能':'配達不能'):'注意')+'</span>'+SIDE_LABEL[n.at]+'：'+esc(n.msg)
+    +(n.fac?'<div class="ntc2">施設名は住所から判定できないため、該当するか確認してください。</div>':'')+(ng?'<div class="ntc2">この地域は運賃・燃料サーチャージを計算しません。</div>':'')+'</div>'; }
+function warnBox(ws,btn){ const keys=ws.map(w=>w.key).join('\n');
+  const li=ws.map(w=>'<li><b>'+esc(w.msg)+'</b></li>').join('');
+  const who=[...new Set(ws.map(w=>SIDE_LABEL[w.at]))].join('・');
+  return '<div class="ntc cau"><span class="ntag">確認</span>'+who+'の住所が町名・地名まで入っていません。この市区町村には配達条件のある地域があります。<ul class="ntcl">'+li+'</ul>'
+    +(btn?'<div class="ntc2">該当しないことを確認してから計算してください。<button type="button" class="ntcok" data-btn="'+btn+'" data-keys="'+esc(keys)+'">確認しました（計算する）</button></div>':'<div class="ntc2">計算するときに確認します（町名・地名まで入れると確認は不要です）。</div>')+'</div>'; }
+function allEval(){ const a=ntcEval(panels[0]), b=ntcEval(panels[1]); return {hit:a.hit.concat(b.hit),warn:a.warn.concat(b.warn)}; }
+function noticeHtml(){ return allEval().hit.map(ntcBox).join(''); }
+// 計算前のチェック：配達不能なら止める。確認が必要で未確認なら確認ボタンを出して止める
+function blockMsg(btn){ const E=allEval();
+  if(E.hit.some(n=>n.kind==='ng')) return E.hit.map(ntcBox).join('');
+  const ws=E.warn.filter(w=>!NTC_OK.has(w.key)); if(ws.length) return E.hit.map(ntcBox).join('')+warnBox(ws,btn||'');
+  return ''; }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.ntcok'); if(!b) return;
+  b.dataset.keys.split('\n').forEach(k=>NTC_OK.add(k)); const c=document.getElementById(b.dataset.btn); if(c) c.click(); });
 function onPanelOut(P){
   if(!P||!P.res) return; let b=P.res.previousElementSibling;
   if(!b||!b.classList.contains('ntcwrap')){ b=document.createElement('div'); b.className='ntcwrap'; P.res.parentNode.insertBefore(b,P.res); }
-  b.innerHTML=noticeMatch(P).map(ntcBox).join('');
+  const E=ntcEval(P); b.innerHTML=E.hit.map(ntcBox).join('')+(E.warn.length?warnBox(E.warn,''):'');
 }
 // ---- 合言葉 ----
 // ---- ログイン（ID・パスワード） ----
