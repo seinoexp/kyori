@@ -110,7 +110,7 @@
   .cap{font-size:12px;color:var(--sub)} .hnote{font-size:12px;color:var(--sub);font-weight:400}
   .kroute{margin-top:8px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:#f8fafc;font-size:13px}
   .kroute .cap{margin-bottom:2px} .knote{font-size:12px;color:#8a5300;margin-top:3px}
-  .kroute{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:6px 24px} .kr{border-collapse:collapse;font-size:13px;margin-top:2px} .kr td{padding:1px 8px 1px 0} .kr td.v{text-align:right;white-space:nowrap} .knote2{font-size:11px;color:var(--sub)}
+  .kroute{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:6px 24px} .kr{border-collapse:collapse;font-size:13px;margin-top:2px} .kr td{padding:1px 8px 1px 0} .kr td.v{text-align:right;white-space:nowrap} .kr td.no{color:#fff;background:var(--accent);border-radius:50%;width:16px;height:16px;text-align:center;font-size:11px;padding:0;line-height:16px} .kr td:nth-child(2){padding-left:6px} .knote2{font-size:11px;color:var(--sub)}
   @media (max-width:860px){.kroute{grid-template-columns:1fr}}
   .ntcl{margin:4px 0 2px 18px;padding:0;font-weight:500;font-size:13px} .ntcok{margin-left:10px;font:inherit;font-weight:700;padding:3px 12px;border:0;border-radius:6px;background:#e08a00;color:#fff;cursor:pointer}
   footer{margin:10px auto 20px;font-size:12px}
@@ -485,7 +485,7 @@ function kRouteHtml(){ const A=panels[0], B=panels[1]; if(!(A&&A.out&&B&&B.out))
   L+='<div style="margin-top:4px"><a href="'+gmUrl(A.out.dest,B.out.dest)+'" target="_blank" rel="noopener">Googleマップでルートを見る</a></div>';
   L+='<div class="knote">※Googleマップは普通車のルートです。大型車の通行規制は考慮されていないため、必要に応じて距離を直して再計算してください。</div>';
   let Rt='';
-  if(R&&R.roads&&R.roads.length) Rt='<div class="cap">主な利用道路（最短時間ルート）</div><table class="kr">'+R.roads.map(x=>'<tr><td>'+esc(x.n)+'</td><td class="v">'+fmt(x.km)+' km</td></tr>').join('')+'</table><div class="knote2">距離は道路名が案内に出た区間の目安です。</div>';
+  if(R&&R.roads&&R.roads.length) Rt='<div class="cap">通行する主な道路（通る順・最短時間ルート）</div><table class="kr">'+R.roads.map((x,i)=>'<tr><td class="no">'+(i+1)+'</td><td>'+esc(x.n)+'</td><td class="v">'+fmt(x.km)+' km</td></tr>').join('')+'</table><div class="knote2">集荷先から通る順です。距離は道路名が案内に出た区間の目安で、1km未満の区間は省いています。</div>';
   else if(R) Rt='<div class="cap">主な利用道路</div><div class="knote2">道路名を取得できませんでした。</div>';
   return '<div class="kroute"><div>'+L+'</div><div>'+Rt+'</div></div>'; }
 function rateBack(){ fR.value=String(RATE_DEF[fMode]); }
