@@ -108,6 +108,7 @@
   .fres{display:grid;grid-template-columns:auto 1fr;gap:4px 28px;align-items:start} .fres dl{margin-top:22px} .fres>table{justify-self:start}
   @media (max-width:860px){.fres{grid-template-columns:1fr} .fres dl{margin-top:4px}}
   .cap{font-size:12px;color:var(--sub)} .hnote{font-size:12px;color:var(--sub);font-weight:400}
+  input.kmauto{background:#eef1f5;color:var(--sub);cursor:not-allowed}
   .kroute{margin-top:8px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:#f8fafc;font-size:13px}
   .kroute .cap{margin-bottom:2px} .knote{font-size:12px;color:#8a5300;margin-top:3px}
   .kroute{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:6px 24px} .kr{border-collapse:collapse;font-size:13px;margin-top:2px} .kr td{padding:1px 8px 1px 0} .kr td.v{text-align:right;white-space:nowrap} .kr td.no{color:#fff;background:var(--accent);border-radius:50%;width:16px;height:16px;text-align:center;font-size:11px;padding:0;line-height:16px} .kr td:nth-child(2){padding-left:6px} .knote2{font-size:11px;color:var(--sub)}
@@ -435,16 +436,21 @@ const fW=$('#fW'), fV=$('#fV'), fR=$('#fR'), fT=$('#fT'), fPk=$('#fPk');
 const U1=3, U2=3;   // 集荷補助・輸送実費補助の単価（定額）
 // 集荷距離：集荷先のGoogle距離（最短時間ルート）を自動で入れる。手で変えたらその値で計算
 // 貸切の距離：集荷先→配達先のGoogle距離（最短時間ルート）を自動で入れる。運賃・サーチャージの欄は連動。手で変えたらその値で計算
-let GKM=null, KROUTE=null, pairKey='', pairTok=0;
+let GKM=null, KROUTE=null, KFAIL=false, pairKey='', pairTok=0;   // KFAIL：Googleの距離が取れなかった（手入力に切り替える）
 function kmFields(){ return [$('#fKm'),$('#scKm')].filter(Boolean); }
 function kmSrcUpd(){ const v=numv(($('#fKm')||{}).value); const t=GKM==null?(v>0?'手入力':''):(v===GKM?'Googleマップ':'手入力（Googleマップ '+GKM+' km）'); document.querySelectorAll('.kmsrc').forEach(e=>e.textContent=t); }
+// 集荷先・配達先がそろっていてGoogleの距離をまだ取っていないときは、距離欄を「自動」にして入力できなくする（最初の計算で自動で入り、その後は直して再計算できる）
+function kmLock(){ const A=panels[0], B=panels[1], auto=!!(A&&A.out&&B&&B.out&&baseSel.value!=='')&&GKM==null&&!KFAIL;
+  kmFields().forEach(x=>{ x.readOnly=auto; x.classList.toggle('kmauto',auto); x.placeholder=auto?'自動':'';
+    x.title=auto?'最初の計算でGoogleマップの距離（最短時間ルート）が自動で入ります。計算後は直して再計算できます。':'距離を直して再計算できます。'; });
+  document.querySelectorAll('.kmsrc').forEach(e=>{ if(auto) e.textContent='最初の計算で自動入力'; }); }
 function kmSrcText(km){ return fmt(km)+' km'+(GKM==null?'（手入力）':km===GKM?'（Googleマップ・最短時間ルート）':'（手入力。Googleマップは '+GKM+' km）'); }
 function kashiReset(){ $('#fareOutK').innerHTML=scMsg(FWAIT); fDone('kashi',null); const s=$('#scKashi'); if(s){ s.innerHTML=scMsg(WAIT); scDone('kashi',null);} }
 // 集荷先・配達先が変わったら距離欄を空にする（Googleの距離は「計算」を押したときに初めて取りに行く）
 function onPairChange(){
   const A=panels[0], B=panels[1], key=A&&A.out&&B&&B.out&&baseSel.value!==''?A.out.dest+'|'+B.out.dest:'';
-  if(key===pairKey) return; pairKey=key; ++pairTok; GKM=null; KROUTE=null;
-  kmFields().forEach(x=>x.value=''); kmSrcUpd(); kashiReset();
+  if(key===pairKey){ kmLock(); return; } pairKey=key; ++pairTok; GKM=null; KROUTE=null;
+  KFAIL=false; kmFields().forEach(x=>x.value=''); kmSrcUpd(); kmLock(); kashiReset();
 }
 // 貸切の距離：欄に数字があればそれを使う。空なら（最初の計算）Googleマップの距離を取りに行って欄に入れる
 async function kashiKm(el){
@@ -452,8 +458,9 @@ async function kashiKm(el){
   const A=panels[0], B=panels[1];
   if(!(A&&A.out&&B&&B.out)){ el.innerHTML=scMsg('集荷先と配達先を入力するか、距離（集荷先→配達先）を入力してください。'); return null; }
   const t=pairTok; el.innerHTML=scMsg('計算中…（Googleマップで集荷先→配達先の距離を取得しています）');
-  const r=await api('/api/route',{from:A.out.dest,to:B.out.dest}); if(t!==pairTok) return null;
-  GKM=Math.round(r.m/100)/10; KROUTE=r; kmFields().forEach(x=>x.value=String(GKM)); kmSrcUpd(); return GKM;
+  let r; try{ r=await api('/api/route',{from:A.out.dest,to:B.out.dest}); }catch(e){ if(t===pairTok){ KFAIL=true; kmLock(); } throw e; }
+  if(t!==pairTok) return null;
+  GKM=Math.round(r.m/100)/10; KROUTE=r; kmFields().forEach(x=>x.value=String(GKM)); kmLock(); kmSrcUpd(); return GKM;
 }
 function onPickupKm(m){ fPk.value=m==null?'':String(Math.round(m/100)/10); $('#fareOut').innerHTML=scMsg(FWAIT); fDone('mega',null); }
 const yenL=n=>(n<0?'－':'')+Math.abs(n).toLocaleString('ja-JP')+' 円';
